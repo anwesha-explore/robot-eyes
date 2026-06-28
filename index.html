@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Robot Eyes</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: sans-serif;
+        }
+
+        /* Status text to help us debug */
+        #status {
+            position: absolute;
+            top: 20px;
+            color: white;
+            z-index: 20;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        #eyes-container {
+            display: flex;
+            gap: 40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .eye {
+            width: 150px;
+            height: 150px;
+            background-color: white;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            overflow: hidden; 
+        }
+
+        .pupil {
+            width: 50px;
+            height: 50px;
+            background-color: #333;
+            border-radius: 50%;
+            position: absolute;
+            transition: transform 0.1s ease-out; 
+        }
+
+        #webcam {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 1;
+            opacity: 0; 
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="status">Starting camera... if this hangs, check your URL!</div>
+    <video id="webcam" autoplay playsinline></video>
+
+    <div id="eyes-container">
+        <div class="eye" id="left-eye">
+            <div class="pupil" id="left-pupil"></div>
+        </div>
+        <div class="eye" id="right-eye">
+            <div class="pupil" id="right-pupil"></div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
