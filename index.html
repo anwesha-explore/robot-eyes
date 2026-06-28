@@ -16,7 +16,6 @@
             font-family: sans-serif;
         }
 
-        /* Status text to help us debug */
         #status {
             position: absolute;
             top: 20px;
@@ -45,6 +44,8 @@
             align-items: center;
             box-shadow: 0 0 20px rgba(0,0,0,0.5);
             overflow: hidden; 
+            /* Added transition so the blink is smooth */
+            transition: transform 0.1s ease-out; 
         }
 
         .pupil {
@@ -74,10 +75,10 @@
     <video id="webcam" autoplay playsinline></video>
 
     <div id="eyes-container">
-        <div class="eye" id="left-eye">
+        <div class="eye" id="left-eye-container">
             <div class="pupil" id="left-pupil"></div>
         </div>
-        <div class="eye" id="right-eye">
+        <div class="eye" id="right-eye-container">
             <div class="pupil" id="right-pupil"></div>
         </div>
     </div>

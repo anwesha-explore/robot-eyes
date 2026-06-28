@@ -1,9 +1,10 @@
-// Import MediaPipe directly from the CDN
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3";
 
 const video = document.getElementById("webcam");
 const leftPupil = document.getElementById("left-pupil");
 const rightPupil = document.getElementById("right-pupil");
+const leftEyeContainer = document.getElementById("left-eye-container");
+const rightEyeContainer = document.getElementById("right-eye-container");
 const statusText = document.getElementById("status");
 
 let faceLandmarker;
@@ -23,7 +24,8 @@ async function setupMediaPipe() {
                 modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
                 delegate: "GPU" 
             },
-            outputFaceBlendshapes: false,
+            // TURNED ON BLENDSHAPES FOR EXPRESSIONS
+            outputFaceBlendshapes: true, 
             runningMode: "VIDEO",
             numFaces: 1 
         });
@@ -47,7 +49,6 @@ async function startCamera() {
         video.srcObject = stream;
         video.addEventListener("loadeddata", () => {
             statusText.innerText = "Camera active! Tracking face...";
-            // Hide the status text after 2 seconds of successful tracking
             setTimeout(() => { statusText.style.display = 'none'; }, 2000);
             trackFace();
         });
@@ -65,9 +66,9 @@ async function trackFace() {
     if (lastVideoTime !== video.currentTime) {
         lastVideoTime = video.currentTime;
         
-        // Pass the video frame to MediaPipe
         const results = faceLandmarker.detectForVideo(video, startTimeMs);
         
+        // FEATURE A: PUPIL TRACKING
         if (results.faceLandmarks.length > 0) {
             const landmarks = results.faceLandmarks[0];
             const nose = landmarks[1]; 
@@ -77,6 +78,26 @@ async function trackFace() {
             
             leftPupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
             rightPupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        }
+
+        // FEATURE B: BLINK DETECTION
+        if (results.faceBlendshapes && results.faceBlendshapes.length > 0) {
+            const blendshapes = results.faceBlendshapes[0].categories;
+            
+            // Find the specific blink scores (0.0 means open, 1.0 means fully closed)
+            const blinkLeftScore = blendshapes.find(b => b.categoryName === 'eyeBlinkLeft').score;
+            const blinkRightScore = blendshapes.find(b => b.categoryName === 'eyeBlinkRight').score;
+            
+            // Map the score to a CSS Scale value. 
+            // We subtract the score from 1 so when the eye is closed (score=1), the scale is 0.
+            // We use Math.max(0.1) so the eye doesn't completely disappear when closed.
+            // We swap left and right because the camera acts like a mirror!
+            const screenLeftEyeScale = Math.max(0.1, 1 - blinkRightScore);
+            const screenRightEyeScale = Math.max(0.1, 1 - blinkLeftScore);
+
+            // Apply the squash effect to the outer eye containers
+            leftEyeContainer.style.transform = `scaleY(${screenLeftEyeScale})`;
+            rightEyeContainer.style.transform = `scaleY(${screenRightEyeScale})`;
         }
     }
     
